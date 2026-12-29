@@ -1,0 +1,1635 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ashes — Burn what weighs on you</title>
+  <meta name="description" content="Write down what is weighing on you tonight. Watch it turn into embers and drift into the night sky. Read quiet sparks from strangers around the world." />
+  <meta property="og:title" content="Ashes — A Quiet Bonfire for Things You Need to Let Go" />
+  <meta property="og:description" content="Write it down. Watch it burn into embers. No login, no judgment." />
+  <meta property="og:image" content="/og.svg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:image" content="/og.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <script defer src="https://analytics.herbrandkit.com/f.js"
+          data-site="KP5tN7hT"
+          data-api="https://in.herbrandkit.com"></script>
+  <style>
+    :root {
+      --sky-top: #06080f;
+      --sky-mid: #100d18;
+      --ember: #f59e0b;
+      --ember-soft: #fde68a;
+      --text: #f3efe6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--sky-top);
+      color: var(--text);
+      font-family: "Inter", -apple-system, sans-serif;
+    }
+    canvas#sky {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      display: block;
+    }
+    .topbar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 22px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 10;
+      pointer-events: none;
+    }
+    .brand {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 24px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--text);
+      pointer-events: auto;
+    }
+    .top-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      pointer-events: auto;
+    }
+    .count-pill {
+      font-size: 14.5px;
+      font-weight: 500;
+      color: rgba(253, 230, 138, 0.92);
+      letter-spacing: 0.03em;
+    }
+    .ghost-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      backdrop-filter: blur(8px);
+      transition: background 0.2s, border-color 0.2s;
+    }
+    .ghost-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(253, 230, 138, 0.4);
+    }
+
+    /* Center Ritual Card */
+    .center-wrap {
+      position: fixed;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      z-index: 5;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .center-wrap.dimmed {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .ritual-card {
+      width: 100%;
+      max-width: 472px;
+      background: rgba(11, 9, 16, 0.78);
+      backdrop-filter: blur(24px) saturate(1.3);
+      -webkit-backdrop-filter: blur(24px) saturate(1.3);
+      border: 1px solid rgba(253, 230, 138, 0.34);
+      border-radius: 22px;
+      padding: 30px 28px 24px;
+      text-align: center;
+      pointer-events: auto;
+      box-shadow: 0 0 45px rgba(245, 158, 11, 0.12), 0 28px 80px rgba(0, 0, 0, 0.72), inset 0 1px 0 rgba(253, 230, 138, 0.18);
+      transition: opacity 1.1s ease, transform 1.2s cubic-bezier(0.22, 1, 0.36, 1), filter 1.0s ease, box-shadow 0.5s ease;
+    }
+    .ritual-card.burning {
+      opacity: 0;
+      transform: translateY(140px) scale(0.45) rotate(4deg);
+      filter: brightness(1.8) blur(4px);
+      box-shadow: 0 0 60px rgba(249, 115, 22, 0.95);
+      pointer-events: none;
+    }
+    h1 {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 34px;
+      font-weight: 400;
+      line-height: 1.2;
+      margin: 0 0 10px;
+      color: #fbf7ef;
+    }
+    .sub {
+      font-size: 13.5px;
+      color: var(--muted);
+      margin: 0 0 20px;
+      line-height: 1.55;
+    }
+    textarea {
+      width: 100%;
+      height: 112px;
+      resize: none;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 14px;
+      padding: 14px 16px;
+      color: #fff;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 20px;
+      line-height: 1.45;
+      outline: none;
+      transition: border-color 0.25s, box-shadow 0.25s;
+    }
+    textarea:focus {
+      border-color: rgba(245, 158, 11, 0.6);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.15);
+    }
+    textarea::placeholder { color: rgba(255, 255, 255, 0.28); font-style: italic; }
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 10px 0 18px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .chk {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+    .chk input { accent-color: var(--ember); }
+    .burn-btn {
+      width: 100%;
+      background: linear-gradient(135deg, #d97706 0%, #ea580c 100%);
+      color: #fffaf0;
+      border: none;
+      border-radius: 999px;
+      padding: 14px 24px;
+      font-size: 14px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      box-shadow: 0 10px 30px rgba(234, 88, 12, 0.35);
+      transition: transform 0.15s, opacity 0.2s;
+    }
+    .burn-btn:hover { transform: translateY(-1px); opacity: 0.95; }
+    .burn-btn:disabled { opacity: 0.35; cursor: not-allowed; transform: none; }
+
+    /* After-Burn Quiet Peace Message */
+    .peace-box {
+      text-align: center;
+      pointer-events: auto;
+      max-width: 440px;
+      animation: fadeIn 1.4s ease forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .peace-title {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 38px;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--ember-soft);
+      margin: 0 0 10px;
+    }
+    .peace-sub {
+      font-size: 14px;
+      color: #cbd5e1;
+      margin: 0 0 24px;
+      line-height: 1.6;
+    }
+
+    /* Floating Stranger Spark Modal */
+    .spark-modal {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: calc(100% - 32px);
+      max-width: 460px;
+      background: rgba(16, 13, 22, 0.92);
+      backdrop-filter: blur(18px);
+      border: 1px solid rgba(253, 230, 138, 0.32);
+      border-radius: 18px;
+      padding: 24px 24px;
+      z-index: 15;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78);
+    }
+    .spark-from {
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--ember-soft);
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+    }
+    .spark-text {
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 22px;
+      font-style: italic;
+      line-height: 1.4;
+      margin: 0 0 16px;
+      color: #fff;
+    }
+    .spark-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .warmth-btn {
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.5);
+      color: var(--ember-soft);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .warmth-btn:hover { background: rgba(245, 158, 11, 0.28); }
+    .hold-warm-btn {
+      position: relative;
+      overflow: hidden;
+      width: 100%;
+      margin-bottom: 12px;
+      padding: 10px 16px;
+      border-radius: 999px;
+      border: 1px solid rgba(253, 230, 138, 0.42);
+      background: rgba(245, 158, 11, 0.12);
+      color: var(--ember-soft);
+      font-size: 13px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: none;
+    }
+    .hold-warm-btn .hold-fill {
+      position: absolute;
+      inset: 0;
+      width: 0%;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.35), rgba(253, 230, 138, 0.55));
+      pointer-events: none;
+      transition: width 0.05s linear;
+    }
+    .hold-warm-btn span { position: relative; z-index: 1; }
+
+    .sky-hint {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.42);
+      letter-spacing: 0.06em;
+      pointer-events: none;
+      z-index: 4;
+      white-space: nowrap;
+    }
+    .season-whisper {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 16px;
+      font-style: italic;
+      color: rgba(253, 230, 138, 0.72);
+      letter-spacing: 0.03em;
+      pointer-events: none;
+      z-index: 6;
+      text-align: center;
+      width: 90%;
+    }
+    .ritual-card h1 {
+      font-size: clamp(24px, 3.6vw, 31px);
+      line-height: 1.22;
+    }
+    .presence-dot {
+      display: inline-block;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #fbbf24;
+      box-shadow: 0 0 8px #f59e0b;
+      margin-right: 6px;
+      animation: breathe 2.4s ease-in-out infinite;
+    }
+    @keyframes breathe { 0%,100% { opacity: 0.45; transform: scale(0.9); } 50% { opacity: 1; transform: scale(1.15); } }
+    .mood-row {
+      display: flex;
+      justify-content: center;
+      gap: 7px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .mood-pill {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      color: var(--muted);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .mood-pill.active {
+      background: rgba(245, 158, 11, 0.18);
+      border-color: rgba(253, 230, 138, 0.55);
+      color: var(--ember-soft);
+    }
+    .seat-banner {
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(253, 230, 138, 0.3);
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-bottom: 16px;
+      font-family: "Cormorant Garamond", Georgia, serif;
+      font-size: 17px;
+      font-style: italic;
+      color: var(--ember-soft);
+    }
+    .hidden { display: none !important; }
+    @media (max-width: 640px) {
+      .topbar { padding: 12px 14px; }
+      .brand { font-size: 16px; letter-spacing: 0.14em; }
+      #burnCount { display: none; }
+      .count-pill { font-size: 11px; }
+      .ghost-btn { padding: 5px 10px; font-size: 11.5px; }
+      .ritual-card { padding: 22px 18px 18px; border-radius: 18px; }
+      .season-whisper { top: 66px; font-size: 13.5px; }
+    }
+  </style>
+</head>
+<body>
+  <canvas id="sky"></canvas>
+
+  <header class="topbar">
+    <div class="brand">ASHES</div>
+    <div class="top-right">
+      <span class="count-pill"><span class="presence-dot"></span><span id="onlineNow">19</span> by the fire</span>
+      <span class="count-pill" id="burnCount" style="opacity:0.7;">14,289 let go</span>
+      <button class="ghost-btn" id="langBtn">🌐 EN</button>
+      <button class="ghost-btn" id="sceneBtn">❄️ Winter</button>
+      <button class="ghost-btn" id="sfxBtn">🔇 Sound Off</button>
+      <button class="ghost-btn" id="zenBtn" title="Hide card & watch the fire">👁️ Zen</button>
+    </div>
+  </header>
+  <div class="season-whisper" id="seasonWhisper">Even in the coldest winter, a small fire is enough.</div>
+
+  <div class="center-wrap">
+    <div class="ritual-card" id="ritualCard">
+      <div class="seat-banner hidden" id="seatBanner">🕯️ A friend thought of you tonight and saved you a quiet seat by the fire.</div>
+      <h1>What are you ready to let go of?</h1>
+      <p class="sub">Write it down. Watch it turn to embers. No account, no history, no judgment.</p>
+      <div class="mood-row" id="moodRow">
+        <button type="button" class="mood-pill active" data-mood="Regret">Regret</button>
+        <button type="button" class="mood-pill" data-mood="Anxiety">Anxiety</button>
+        <button type="button" class="mood-pill" data-mood="Heartbreak">Heartbreak</button>
+        <button type="button" class="mood-pill" data-mood="Exhaustion">Exhaustion</button>
+      </div>
+      <textarea id="noteInput" maxlength="200" placeholder="A regret, a fear, a name, or a heavy day..."></textarea>
+      <div class="meta-row">
+        <label class="chk">
+          <input type="checkbox" id="shareSparkChk" checked />
+          <span>Let a stranger anonymously witness this spark</span>
+        </label>
+        <span id="charCount">0 / 200</span>
+      </div>
+      <button class="burn-btn" id="burnBtn" disabled>Burn It Into Embers</button>
+      <div style="display:flex;justify-content:center;gap:10px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(255,255,255,0.08);">
+        <button type="button" class="ghost-btn" id="breatheBtn">🌬️ Breathe With Fire</button>
+        <button type="button" class="ghost-btn" id="addLogBtn">🪵 Feed the Fire</button>
+      </div>
+    </div>
+
+    <div class="peace-box hidden" id="peaceBox">
+      <div class="peace-title">It is gone.</div>
+      <p class="peace-sub">You are a little lighter now. Tap any glowing amber star in the sky to witness a stranger's quiet release — or save a private keepsake card.</p>
+      <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
+        <button class="ghost-btn" id="saveKeepsakeBtn" style="border-color:rgba(253,230,138,0.5);color:var(--ember-soft);">✦ Save Keepsake PNG</button>
+        <button class="ghost-btn" id="seatFriendBtn">🕯️ Save a Seat for a Friend</button>
+        <button class="ghost-btn" id="shareXBtn">𝕏 Share Quietly</button>
+        <button class="ghost-btn" id="witnessBtn">Witness a Spark ✦</button>
+        <button class="ghost-btn" id="writeAgainBtn">Write Another</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="spark-modal hidden" id="sparkModal">
+    <div class="spark-from">
+      <span id="sparkMeta">SOMEONE IN TOKYO LET GO OF:</span>
+      <span id="closeSpark" style="cursor:pointer;color:var(--muted);">✕</span>
+    </div>
+    <p class="spark-text" id="sparkText"></p>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;" id="blessingRow">
+      <button class="warmth-btn" data-b="You are not alone 🕯️">You are not alone 🕯️</button>
+      <button class="warmth-btn" data-b="Rest easy tonight 🌙">Rest easy tonight 🌙</button>
+      <button class="warmth-btn" data-b="Better days are coming 🌱">Better days are coming 🌱</button>
+    </div>
+    <button type="button" class="hold-warm-btn" id="holdWarmBtn">
+      <div class="hold-fill" id="holdFill"></div>
+      <span id="holdWarmLabel">✦ Hold 1.5s to Send a Warm Spark</span>
+    </button>
+    <div class="spark-actions">
+      <span style="font-size:12px;color:var(--ember-soft);" id="warmthStatus">🕯️ <span id="warmthNum">12</span> sent warmth</span>
+      <div style="display:flex;gap:8px;">
+        <button class="ghost-btn" id="backToFireBtn">← Back to Fire</button>
+        <button class="ghost-btn" id="nextSparkBtn">Another →</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="sky-hint" id="skyHint">Tap any glowing amber star above to read a stranger's spark</div>
+
+  <script>
+    const canvas = document.getElementById("sky");
+    const ctx = canvas.getContext("2d");
+    let W = window.innerWidth, H = window.innerHeight;
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener("resize", resize);
+    resize();
+
+    // Seed heartfelt sparks (12 trilingual human moments, merged with real Cloudflare KV sparks when deployed)
+    let SPARKS = [
+      { city: "Tokyo", cityZh: "东京", cityJa: "東京", text: "Trying to make everyone happy while quietly losing myself.", zh: "总是想让每个人都开心，却悄悄弄丢了自己。", ja: "みんなを喜ばせようとして、静かに自分を見失っていた。", warmth: 42 },
+      { city: "London", cityZh: "伦敦", cityJa: "ロンドン", text: "Checking my phone hoping for a message that will never come.", zh: "反复点亮手机屏幕，等一条永远不会来的消息。", ja: "来ないはずのメッセージを待って、何度もスマホを見てしまう。", warmth: 68 },
+      { city: "New York", cityZh: "纽约", cityJa: "ニューヨーク", text: "Feeling like I'm already behind everyone my age.", zh: "总觉得自己已经落后于所有同龄人了。", ja: "同世代のみんなから取り残されている気がする。", warmth: 91 },
+      { city: "Seoul", cityZh: "首尔", cityJa: "ソウル", text: "The guilt of resting when I'm exhausted.", zh: "明明已经精疲力竭，停下来休息却还是充满愧疚。", ja: "疲れ切っているのに、休むことに罪悪感を感じてしまう。", warmth: 54 },
+      { city: "Shanghai", cityZh: "上海", cityJa: "上海", text: "Pretending I'm strong so the people who love me won't worry.", zh: "一直假装很坚强，只是怕爱我的人担心。", ja: "大切な人を心配させたくなくて、ずっと強いふりをしていた。", warmth: 83 },
+      { city: "Kyoto", cityZh: "京都", cityJa: "京都", text: "A goodbye I never got the chance to say properly.", zh: "一句一直没来得及好好说出口的再见。", ja: "きちんと伝えられなかった、あの日のさよなら。", warmth: 76 },
+      { city: "Berlin", cityZh: "柏林", cityJa: "ベルリン", text: "A version of myself I outgrew two years ago.", zh: "两年前那个已经不再适合现在的自己。", ja: "二年前にもう卒業したはずの、過去の自分。", warmth: 37 },
+      { city: "Toronto", cityZh: "多伦多", cityJa: "トロント", text: "Waiting for permission to start the thing I actually want to do.", zh: "一直在等别人批准，才敢开始做自己真正想做的事。", ja: "本当にやりたいことを始める許可を、誰かに待っていた。", warmth: 63 },
+      { city: "Paris", cityZh: "巴黎", cityJa: "パリ", text: "Measuring my worth by how productive today felt.", zh: "总是用今天有没有“高效”来衡量自己的价值。", ja: "今日の生産性だけで、自分の価値を測ってしまう癖。", warmth: 49 },
+      { city: "Sydney", cityZh: "悉尼", cityJa: "シドニー", text: "Holding onto an apology I know I'll never receive.", zh: "一直攥着那句明知永远等不到的道歉。", ja: "決して届かないと知っている謝罪を、ずっと待っていた。", warmth: 79 },
+      { city: "Taipei", cityZh: "台北", cityJa: "台北", text: "Being afraid that if I slow down, everything will fall apart.", zh: "害怕只要稍微慢下来一点，一切就会崩塌。", ja: "少しでも立ち止まったら、すべてが崩れてしまいそうで怖い。", warmth: 65 },
+      { city: "Reykjavik", cityZh: "雷克雅未克", cityJa: "レイキャビク", text: "Missing a version of home that only exists in memory now.", zh: "想念一个如今只存在于记忆里的家。", ja: "もう記憶の中にしか存在しない故郷を恋しく思う夜。", warmth: 58 }
+    ];
+
+    fetch("/api/sparks").then(r => r.ok ? r.json() : null).then(data => {
+      if (data && Array.isArray(data.sparks) && data.sparks.length) {
+        SPARKS = [...data.sparks, ...SPARKS].slice(0, 30);
+        if (data.total) document.getElementById("burnCount").textContent = `${(14289 + data.total).toLocaleString()} things let go`;
+      }
+    }).catch(() => {});
+
+    // Background stars + interactive glowing amber stranger sparks + rising bonfire embers
+    const stars = Array.from({ length: 110 }, () => ({
+      x: Math.random(), y: Math.random() * 0.72,
+      r: 0.6 + Math.random() * 1.4, phase: Math.random() * Math.PI * 2
+    }));
+
+    const skySparks = Array.from({ length: 9 }, (_, i) => ({
+      x: 0.12 + (i / 8) * 0.76 + (Math.random() - 0.5) * 0.05,
+      y: 0.14 + Math.random() * 0.24,
+      phase: Math.random() * Math.PI * 2,
+      sparkIdx: i % SPARKS.length
+    }));
+
+    function getFirePos() {
+      return {
+        x: W > 820 ? W * 0.82 : W / 2,
+        y: H - 46
+      };
+    }
+
+    let embers = Array.from({ length: 45 }, () => spawnEmber(true));
+    function spawnEmber(randomY = false) {
+      const fp = getFirePos();
+      return {
+        x: fp.x + (Math.random() - 0.5) * 90,
+        y: randomY ? Math.random() * H : fp.y - 10,
+        vx: (Math.random() - 0.5) * 24,
+        vy: -(24 + Math.random() * 52),
+        r: 1.4 + Math.random() * 2.8,
+        alpha: 0.35 + Math.random() * 0.65,
+        life: 1
+      };
+    }
+
+    function burstEmbers() {
+      for (let i = 0; i < 110; i++) {
+        embers.push({
+          x: W / 2 + (Math.random() - 0.5) * 320,
+          y: H / 2 + (Math.random() - 0.5) * 140,
+          vx: (Math.random() - 0.5) * 90,
+          vy: -(45 + Math.random() * 130),
+          r: 1.8 + Math.random() * 3.8,
+          alpha: 0.95,
+          life: 1
+        });
+      }
+    }
+
+    // Gentle Campfire Web Audio
+    let sfxOn = false, audioCtx = null, fireNode = null;
+    function toggleFireAudio() {
+      if (!sfxOn) {
+        try {
+          audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+          const len = audioCtx.sampleRate * 3;
+          const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+          const d = buf.getChannelData(0);
+          let b0 = 0, b1 = 0, b2 = 0;
+          for (let i = 0; i < len; i++) {
+            const white = Math.random() * 2 - 1;
+            b0 = 0.997 * b0 + white * 0.029;
+            b1 = 0.985 * b1 + white * 0.032;
+            b2 = 0.950 * b2 + white * 0.048;
+            d[i] = (b0 + b1 + b2) * 0.35 + (Math.random() < 0.0008 ? (Math.random() * 2 - 1) * 0.45 : 0);
+          }
+          fireNode = audioCtx.createBufferSource();
+          fireNode.buffer = buf; fireNode.loop = true;
+          const g = audioCtx.createGain(); g.gain.value = 0.22;
+          fireNode.connect(g); g.connect(audioCtx.destination);
+          fireNode.start();
+          sfxOn = true;
+          document.getElementById("sfxBtn").textContent = "🔊 Fire On";
+        } catch (e) {}
+      } else {
+        try { if (fireNode) { fireNode.stop(); fireNode = null; } } catch (e) {}
+        sfxOn = false;
+        document.getElementById("sfxBtn").textContent = "🔇 Sound Off";
+      }
+    }
+    document.getElementById("sfxBtn").addEventListener("click", toggleFireAudio);
+
+    // R. Murray Schafer (Soundscape): Subtle WebAudio Foley chimes when sound is enabled
+    function playChime(freq = 528, dur = 1.4, vol = 0.08) {
+      if (!sfxOn || !audioCtx) return;
+      try {
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
+        osc.frequency.exponentialRampToValueAtTime(freq * 1.005, audioCtx.currentTime + dur);
+        gain.gain.setValueAtTime(0.001, audioCtx.currentTime);
+        gain.gain.linearRampToValueAtTime(vol, audioCtx.currentTime + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(); osc.stop(audioCtx.currentTime + dur);
+      } catch (e) {}
+    }
+    function playWhoosh() {
+      if (!sfxOn || !audioCtx) return;
+      try {
+        const len = audioCtx.sampleRate * 0.9;
+        const buf = audioCtx.createBuffer(1, len, audioCtx.sampleRate);
+        const d = buf.getChannelData(0);
+        for (let i = 0; i < len; i++) {
+          const env = Math.sin((i / len) * Math.PI);
+          d[i] = (Math.random() * 2 - 1) * env * 0.18;
+        }
+        const src = audioCtx.createBufferSource();
+        src.buffer = buf;
+        const flt = audioCtx.createBiquadFilter();
+        flt.type = "lowpass";
+        flt.frequency.setValueAtTime(320, audioCtx.currentTime);
+        flt.frequency.exponentialRampToValueAtTime(980, audioCtx.currentTime + 0.45);
+        flt.frequency.exponentialRampToValueAtTime(180, audioCtx.currentTime + 0.9);
+        src.connect(flt); flt.connect(audioCtx.destination);
+        src.start();
+      } catch (e) {}
+    }
+
+    // Input & Burn Ritual
+    const noteInput = document.getElementById("noteInput");
+    const burnBtn = document.getElementById("burnBtn");
+    noteInput.addEventListener("input", () => {
+      const len = noteInput.value.trim().length;
+      document.getElementById("charCount").textContent = `${noteInput.value.length} / 200`;
+      burnBtn.disabled = len === 0;
+    });
+    // Microinteractions (Dan Saffer): Cmd/Ctrl+Enter to burn, Esc to exit modal or Zen mode
+    noteInput.addEventListener("keydown", e => {
+      if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && !burnBtn.disabled) {
+        burnBtn.click();
+      }
+    });
+    window.addEventListener("keydown", e => {
+      if (e.key === "Escape") {
+        if (!document.getElementById("sparkModal").classList.contains("hidden")) {
+          closeSparkModal();
+        } else if (zenMode) {
+          document.getElementById("zenBtn").click();
+        }
+      }
+    });
+
+    burnBtn.addEventListener("click", async () => {
+      const text = noteInput.value.trim();
+      if (!text) return;
+      const share = document.getElementById("shareSparkChk").checked;
+      document.getElementById("ritualCard").classList.add("burning");
+      fireBoost = 1.5;
+      spiritBubble = "Nom nom... your worry is gone! 🔥";
+      spiritBubbleTimer = 3.5;
+      playWhoosh();
+      burstEmbers();
+      // Update user's private local release count (Bachelard: a personal shelter that quietly remembers you)
+      const myCount = (Number(localStorage.getItem("ashes_my_count")) || 0) + 1;
+      localStorage.setItem("ashes_my_count", String(myCount));
+      addSpiritXP(2);
+      // Mono no aware (物哀): let the user's words visibly drift upward into stardust
+      floatingAshes.push({
+        text: text.length > 46 ? text.slice(0, 46) + "…" : text,
+        x: W / 2,
+        y: H * 0.48,
+        alpha: 1.0
+      });
+      // Add your newly burned spark into the night sky constellation!
+      SPARKS.unshift({ city: "You (Tonight)", text, warmth: 1 });
+      skySparks.push({
+        x: 0.25 + Math.random() * 0.5,
+        y: 0.16 + Math.random() * 0.16,
+        phase: Math.random() * Math.PI * 2,
+        sparkIdx: 0
+      });
+      if (share) {
+        fetch("/api/sparks", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ text })
+        }).catch(() => {});
+      }
+      setTimeout(() => {
+        document.getElementById("ritualCard").classList.add("hidden");
+        const reply = WARM_REPLIES[Math.floor(Math.random() * WARM_REPLIES.length)];
+        document.querySelector("#peaceBox .peace-sub").textContent = reply;
+        document.getElementById("peaceBox").classList.remove("hidden");
+      }, 1150);
+    });
+
+    document.getElementById("writeAgainBtn").addEventListener("click", () => {
+      noteInput.value = "";
+      document.getElementById("charCount").textContent = "0 / 200";
+      burnBtn.disabled = true;
+      document.getElementById("peaceBox").classList.add("hidden");
+      const card = document.getElementById("ritualCard");
+      card.classList.remove("hidden", "burning");
+    });
+
+    // Witness Stranger Spark
+    let activeSparkIdx = 0;
+    function openSpark(idx) {
+      activeSparkIdx = idx % SPARKS.length;
+      const s = SPARKS[activeSparkIdx];
+      const lk = typeof LANG_KEYS !== "undefined" ? LANG_KEYS[langIdx] : "en";
+      const cityLabel = lk === "zh" ? (s.cityZh || s.city || "远方") : lk === "ja" ? (s.cityJa || s.city || "どこかの街") : (s.city || "THE WORLD").toUpperCase();
+      const bodyText = lk === "zh" ? (s.zh || s.text) : lk === "ja" ? (s.ja || s.text) : s.text;
+      document.getElementById("sparkMeta").textContent =
+        lk === "zh" ? `来自 ${cityLabel} 的陌生人放下了：` :
+        lk === "ja" ? `${cityLabel} の誰かが手放したこと：` :
+        `SOMEONE IN ${cityLabel} LET GO OF:`;
+      document.getElementById("sparkText").textContent = `“${bodyText}”`;
+      document.getElementById("warmthNum").textContent = s.warmth || 1;
+      document.getElementById("sparkModal").classList.remove("hidden");
+      document.querySelector(".center-wrap").classList.add("dimmed");
+      document.getElementById("skyHint").classList.add("hidden");
+    }
+
+    document.getElementById("witnessBtn").addEventListener("click", () => openSpark(Math.floor(Math.random() * SPARKS.length)));
+    document.getElementById("nextSparkBtn").addEventListener("click", () => openSpark(activeSparkIdx + 1));
+    function closeSparkModal() {
+      document.getElementById("sparkModal").classList.add("hidden");
+      document.querySelector(".center-wrap").classList.remove("dimmed");
+      document.getElementById("skyHint").classList.remove("hidden");
+    }
+    document.getElementById("closeSpark").addEventListener("click", closeSparkModal);
+    document.getElementById("backToFireBtn").addEventListener("click", closeSparkModal);
+    document.getElementById("blessingRow").addEventListener("click", e => {
+      const btn = e.target.closest(".warmth-btn"); if (!btn) return;
+      SPARKS[activeSparkIdx].warmth = (SPARKS[activeSparkIdx].warmth || 1) + 1;
+      document.getElementById("warmthNum").textContent = SPARKS[activeSparkIdx].warmth;
+      spiritBubble = `Sent: "${btn.dataset.b}"`;
+      spiritBubbleTimer = 3.2;
+      fireBoost = Math.min(1.6, fireBoost + 0.6);
+      addSpiritXP(1);
+      burstEmbers();
+    });
+
+    // Walden / Thoreau: Zen Bonfire Mode (hide card to enjoy pure sky + fire + audio)
+    let zenMode = false;
+    document.getElementById("zenBtn").addEventListener("click", () => {
+      zenMode = !zenMode;
+      document.querySelector(".center-wrap").classList.toggle("dimmed", zenMode);
+      document.getElementById("zenBtn").textContent = zenMode ? "✦ Show Card" : "👁️ Zen";
+      if (zenMode) {
+        spiritBubble = "Just breathe and watch the stars with me ✦";
+        spiritBubbleTimer = 3.5;
+      }
+    });
+
+    // Mono no aware: rising poetic text dissolving into embers
+    const floatingAshes = [];
+
+    // Gameplay Atlas: Relationships (Spirit Growth) + Hold-to-Warm Ritual
+    let spiritXP = Number(localStorage.getItem("ashes_spirit_xp")) || 0;
+    function getSpiritStage() {
+      if (spiritXP >= 16) return { lv: 4, name: "Eternal Bonfire", scale: 1.18 };
+      if (spiritXP >= 8)  return { lv: 3, name: "Night Keeper", scale: 1.12 };
+      if (spiritXP >= 3)  return { lv: 2, name: "Hearth Spirit", scale: 1.06 };
+      return { lv: 1, name: "Tiny Ember", scale: 1.0 };
+    }
+    function addSpiritXP(n) {
+      const prevLv = getSpiritStage().lv;
+      spiritXP += n;
+      localStorage.setItem("ashes_spirit_xp", String(spiritXP));
+      const cur = getSpiritStage();
+      if (cur.lv > prevLv) {
+        spiritBubble = `Grew to Lv.${cur.lv} ${cur.name}! ✨`;
+        spiritBubbleTimer = 4.0;
+      }
+    }
+
+    // Hold 1.5s to send a warm spark
+    let holdTimer = null, holdStart = 0;
+    const holdBtn = document.getElementById("holdWarmBtn");
+    const holdFill = document.getElementById("holdFill");
+    const holdLabel = document.getElementById("holdWarmLabel");
+    function startHold(e) {
+      e.preventDefault();
+      holdStart = performance.now();
+      holdLabel.textContent = "✦ Gathering warmth… keep holding";
+      clearInterval(holdTimer);
+      holdTimer = setInterval(() => {
+        const pct = Math.min(100, ((performance.now() - holdStart) / 1400) * 100);
+        holdFill.style.width = pct + "%";
+        if (pct >= 100) {
+          clearInterval(holdTimer);
+          holdTimer = null;
+          SPARKS[activeSparkIdx].warmth = (SPARKS[activeSparkIdx].warmth || 1) + 3;
+          document.getElementById("warmthNum").textContent = SPARKS[activeSparkIdx].warmth;
+          holdLabel.textContent = "✦ Warmth sent across the night!";
+          spiritBubble = "Warmth reached them across the night ✦";
+          spiritBubbleTimer = 3.5;
+          fireBoost = Math.min(1.8, fireBoost + 0.9);
+          addSpiritXP(1);
+          playChime(528, 1.8, 0.09);
+          playChime(792, 1.5, 0.05);
+          burstEmbers();
+          setTimeout(() => {
+            holdFill.style.width = "0%";
+            holdLabel.textContent = "✦ Hold 1.5s to Send a Warm Spark";
+          }, 1600);
+        }
+      }, 30);
+    }
+    function cancelHold() {
+      if (!holdTimer) return;
+      clearInterval(holdTimer);
+      holdTimer = null;
+      holdFill.style.width = "0%";
+      holdLabel.textContent = "✦ Hold 1.5s to Send a Warm Spark";
+    }
+    holdBtn.addEventListener("pointerdown", startHold);
+    holdBtn.addEventListener("pointerup", cancelHold);
+    holdBtn.addEventListener("pointerleave", cancelHold);
+    holdBtn.addEventListener("pointercancel", cancelHold);
+
+    // Clickable Calcifer Fire Spirit (Pet the Cat style micro-interaction!)
+    const SPIRIT_QUOTES = [
+      "I'll eat your worries for dinner! 🔥",
+      "You're doing better than you think.",
+      "Stay by the fire as long as you need.",
+      "Thank you for keeping me warm tonight.",
+      "Even small sparks light up the dark."
+    ];
+    let spiritBubble = "";
+    let spiritBubbleTimer = 0;
+
+    // Multi-language support (EN / 中文 / 日本語 — captures global + JP viral traffic!)
+    const I18N = {
+      en: {
+        btn: "🌐 EN",
+        h1: "What are you ready to let go of?",
+        sub: "Write it down. Watch it turn to embers. No account, no history, no judgment.",
+        ph: "A regret, a fear, a name, or a heavy day...",
+        chk: "Let a stranger anonymously witness this spark",
+        burn: "Burn It Into Embers",
+        breathe: "🌬️ Breathe With Fire",
+        feed: "🪵 Feed the Fire",
+        peace: "It is gone.",
+        hint: "Tap any glowing amber star above to read a stranger's spark",
+        moods: ["Regret", "Anxiety", "Heartbreak", "Exhaustion"]
+      },
+      zh: {
+        btn: "🌐 中文",
+        h1: "今晚，有什么想放下的吗？",
+        sub: "写下来，看着它化作火星升上夜空。无需登录，不留记录，无人评判。",
+        ph: "一件遗憾、一份焦虑、一个名字，或沉重的一天……",
+        chk: "允许一位陌生人匿名见证这颗星火",
+        burn: "投入篝火，化作星火",
+        breathe: "🌬️ 跟着火光深呼吸",
+        feed: "🪵 给小火灵添柴",
+        peace: "已经烧尽了。",
+        hint: "轻点夜空中任意一颗发亮的琥珀色星火，读一位陌生人的心事",
+        moods: ["遗憾", "焦虑", "心碎", "疲惫"]
+      },
+      ja: {
+        btn: "🌐 日本語",
+        h1: "今夜、手放したいことはありますか？",
+        sub: "書いて、火の粉になって夜空へ消えるのを見届けましょう。ログイン不要。",
+        ph: "後悔、不安、忘れたい名前、疲れた一日のこと…",
+        chk: "見知らぬ誰かに匿名でこの火の粉を見届けてもらう",
+        burn: "焚き火にくべる",
+        breathe: "🌬️ 火と深呼吸する",
+        feed: "🪵 薪をくべる",
+        peace: "もう、消えました。",
+        hint: "夜空の琥珀色の星をタップして、誰かの手放した想いを読む",
+        moods: ["後悔", "不安", "失恋", "疲れ"]
+      }
+    };
+    const LANG_KEYS = ["en", "zh", "ja"];
+    let langIdx = 0;
+    function applyLang() {
+      const L = I18N[LANG_KEYS[langIdx]];
+      document.getElementById("langBtn").textContent = L.btn;
+      document.querySelector("#ritualCard h1").textContent = L.h1;
+      document.querySelector("#ritualCard .sub").textContent = L.sub;
+      document.getElementById("noteInput").placeholder = L.ph;
+      document.querySelector(".chk span").textContent = L.chk;
+      document.getElementById("burnBtn").textContent = L.burn;
+      document.getElementById("breatheBtn").textContent = L.breathe;
+      document.getElementById("addLogBtn").textContent = L.feed;
+      document.querySelector(".peace-title").textContent = L.peace;
+      document.getElementById("skyHint").textContent = L.hint;
+      document.querySelectorAll("#moodRow .mood-pill").forEach((el, i) => {
+        if (L.moods[i]) el.textContent = L.moods[i];
+      });
+      const langKey = LANG_KEYS[langIdx];
+      document.getElementById("zenBtn").textContent = zenMode
+        ? (langKey === "zh" ? "✦ 显示卡片" : langKey === "ja" ? "✦ カード表示" : "✦ Show Card")
+        : (langKey === "zh" ? "👁️ 静默观火" : langKey === "ja" ? "👁️ 焚き火鑑賞" : "👁️ Zen");
+      document.getElementById("backToFireBtn").textContent =
+        langKey === "zh" ? "← 回到篝火" : langKey === "ja" ? "← 焚き火へ戻る" : "← Back to Fire";
+      document.getElementById("holdWarmLabel").textContent =
+        langKey === "zh" ? "✦ 长按 1.5 秒送出暖光" : langKey === "ja" ? "✦ 1.5秒長押しで温もりを送る" : "✦ Hold 1.5s to Send a Warm Spark";
+    }
+    // Walter Benjamin (Aura of the exact moment): subtle local-time greeting
+    const hr = new Date().getHours();
+    if (hr >= 0 && hr < 5) {
+      const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      document.getElementById("seasonWhisper").textContent = `Still awake at ${timeStr}? Set it down by the fire.`;
+    }
+    document.getElementById("langBtn").addEventListener("click", () => {
+      langIdx = (langIdx + 1) % LANG_KEYS.length;
+      applyLang();
+    });
+
+    // Quietly welcome returning visitors (100% local & private)
+    const prevBurns = Number(localStorage.getItem("ashes_my_count")) || 0;
+    if (prevBurns > 0 && !(hr >= 0 && hr < 5)) {
+      document.getElementById("seasonWhisper").textContent =
+        `Welcome back to the fire. You have quietly let go of ${prevBurns} thing${prevBurns > 1 ? "s" : ""} here.`;
+    }
+    let trail = [];
+    window.addEventListener("mousemove", e => {
+      if (Math.random() < 0.45) {
+        trail.push({ x: e.clientX, y: e.clientY, r: 1.5 + Math.random() * 2, alpha: 0.65 });
+      }
+    });
+    let shootingStar = null;
+    function maybeSpawnShootingStar() {
+      if (!shootingStar && Math.random() < 0.004) {
+        shootingStar = {
+          x: W * (0.2 + Math.random() * 0.6),
+          y: H * (0.06 + Math.random() * 0.22),
+          vx: 380 + Math.random() * 180,
+          vy: 120 + Math.random() * 70,
+          life: 1
+        };
+      }
+    }
+
+    canvas.addEventListener("click", e => {
+      // If stranger spark modal is open, clicking the sky closes it cleanly
+      if (!document.getElementById("sparkModal").classList.contains("hidden")) {
+        document.getElementById("sparkModal").classList.add("hidden");
+        document.querySelector(".center-wrap").classList.remove("dimmed");
+        document.getElementById("skyHint").classList.remove("hidden");
+        return;
+      }
+      const mx = e.clientX, my = e.clientY;
+      const fp = getFirePos();
+      // 1. Check if clicked the cute little fire spirit!
+      if (Math.hypot(mx - fp.x, my - (fp.y - 22)) < 58) {
+        fireBoost = Math.min(1.6, fireBoost + 0.7);
+        spiritBubble = shootingStar
+          ? "A shooting star! Quick, make a quiet wish ✦"
+          : SPIRIT_QUOTES[Math.floor(Math.random() * SPIRIT_QUOTES.length)];
+        spiritBubbleTimer = 3.2;
+        playChime(660, 0.8, 0.05);
+        for (let i = 0; i < 24; i++) {
+          embers.push({
+            x: fp.x + (Math.random() - 0.5) * 60,
+            y: fp.y - 12,
+            vx: (Math.random() - 0.5) * 70,
+            vy: -(60 + Math.random() * 110),
+            r: 1.6 + Math.random() * 2.6,
+            alpha: 0.95,
+            life: 1
+          });
+        }
+        return;
+      }
+      // 2. Check if clicked a stranger spark in the sky
+      for (const sp of skySparks) {
+        const sx = sp.x * W, sy = sp.y * H;
+        if (Math.hypot(mx - sx, my - sy) < 28) {
+          openSpark(sp.sparkIdx);
+          return;
+        }
+      }
+    });
+
+    // 4 Warm Seasonal Atmospheres (Auto-detects current month + manual toggle!)
+    const SCENES = [
+      {
+        id: "winter", label: "❄️ Winter",
+        whisper: "Even in the coldest winter, a small fire is enough.",
+        top: "#140d14", mid: "#2d1a1c", bot: "#592b16",
+        glow1: "rgba(251,146,60,0.62)", glow2: "rgba(245,158,11,0.28)",
+        mountain: "rgba(44, 22, 18, 0.72)", ground: "rgba(22, 11, 10, 0.94)",
+        particle: "snow"
+      },
+      {
+        id: "spring", label: "🌸 Spring",
+        whisper: "What falls away makes room for what blooms.",
+        top: "#1c102b", mid: "#3d2048", bot: "#633046",
+        glow1: "rgba(244,114,182,0.48)", glow2: "rgba(251,191,36,0.22)",
+        mountain: "rgba(52, 24, 58, 0.72)", ground: "rgba(28, 12, 32, 0.92)",
+        particle: "petal"
+      },
+      {
+        id: "summer", label: "✨ Summer",
+        whisper: "Let the warm summer night carry it away.",
+        top: "#051924", mid: "#0d3540", bot: "#184d3e",
+        glow1: "rgba(250,204,21,0.42)", glow2: "rgba(52,211,153,0.22)",
+        mountain: "rgba(10, 42, 46, 0.72)", ground: "rgba(6, 22, 24, 0.92)",
+        particle: "firefly"
+      },
+      {
+        id: "autumn", label: "🍁 Autumn",
+        whisper: "Like autumn leaves, some things are meant to be released.",
+        top: "#1c0a08", mid: "#42180e", bot: "#6e2910",
+        glow1: "rgba(234,88,12,0.55)", glow2: "rgba(217,119,6,0.26)",
+        mountain: "rgba(58, 22, 12, 0.72)", ground: "rgba(28, 10, 6, 0.92)",
+        particle: "leaf"
+      }
+    ];
+    const WARM_REPLIES = [
+      "You survived 100% of your hardest days. Rest easy tonight.",
+      "Someone across the ocean is sitting by this same warm fire with you.",
+      "You don't have to carry everything all at once. Breathe.",
+      "Tomorrow is a quiet, untouched page. You are doing better than you think."
+    ];
+
+    // Auto-select season by current month (Dec-Feb=0 Winter, Mar-May=1 Spring, Jun-Aug=2 Summer, Sep-Nov=3 Autumn)
+    const m = new Date().getMonth();
+    let sceneIdx = (m === 11 || m <= 1) ? 0 : m <= 4 ? 1 : m <= 7 ? 2 : 3;
+    function applySeasonUI() {
+      document.getElementById("sceneBtn").textContent = SCENES[sceneIdx].label;
+      document.getElementById("seasonWhisper").textContent = SCENES[sceneIdx].whisper;
+    }
+    applySeasonUI();
+    document.getElementById("sceneBtn").addEventListener("click", () => {
+      sceneIdx = (sceneIdx + 1) % SCENES.length;
+      applySeasonUI();
+    });
+
+    // Seasonal floating particles (snowflakes / sakura petals / summer fireflies / autumn leaves)
+    const seasonParticles = Array.from({ length: 36 }, () => ({
+      x: Math.random() * W,
+      y: Math.random() * H,
+      r: 2 + Math.random() * 3.5,
+      vx: (Math.random() - 0.5) * 24,
+      vy: 14 + Math.random() * 26,
+      rot: Math.random() * Math.PI * 2,
+      phase: Math.random() * Math.PI * 2
+    }));
+
+    // Save Private Cinematic Keepsake PNG (1080x1350)
+    document.getElementById("saveKeepsakeBtn").addEventListener("click", () => {
+      const c = document.createElement("canvas");
+      c.width = 1080; c.height = 1350;
+      const g = c.getContext("2d");
+      const sc = SCENES[sceneIdx];
+      const bg = g.createLinearGradient(0, 0, 0, 1350);
+      bg.addColorStop(0, sc.top); bg.addColorStop(0.65, sc.mid); bg.addColorStop(1, sc.bot);
+      g.fillStyle = bg; g.fillRect(0, 0, 1080, 1350);
+      const gl = g.createRadialGradient(540, 1380, 20, 540, 1350, 720);
+      gl.addColorStop(0, sc.glow1); gl.addColorStop(0.5, sc.glow2); gl.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = gl; g.fillRect(0, 0, 1080, 1350);
+      for (let i = 0; i < 90; i++) {
+        g.fillStyle = `rgba(255,250,240,${0.2 + Math.random() * 0.6})`;
+        g.beginPath(); g.arc(Math.random() * 1080, Math.random() * 900, 1 + Math.random() * 2, 0, Math.PI * 2); g.fill();
+      }
+      g.strokeStyle = "rgba(253,230,138,0.28)"; g.lineWidth = 2; g.strokeRect(64, 64, 952, 1222);
+      g.fillStyle = "#fde68a"; g.font = "600 32px Georgia, serif"; g.textAlign = "center";
+      g.fillText("ASHES", 540, 190);
+      const lk = typeof LANG_KEYS !== "undefined" ? LANG_KEYS[langIdx] : "en";
+      g.fillStyle = "#fbf7ef";
+      if (lk === "zh") {
+        g.font = "400 54px Georgia, 'Songti SC', serif";
+        g.fillText("今夜，我在这里放下了一件", 540, 580);
+        g.fillText("压在心头很久的事。", 540, 665);
+        g.fillStyle = "rgba(253,230,138,0.82)"; g.font = "400 28px Georgia, 'Songti SC', serif";
+        g.fillText("看着它随火光升空，化作星尘。", 540, 760);
+      } else if (lk === "ja") {
+        g.font = "400 48px Georgia, serif";
+        g.fillText("今夜、心の重荷をひとつ", 540, 580);
+        g.fillText("静かに手放しました。", 540, 665);
+        g.fillStyle = "rgba(253,230,138,0.82)"; g.font = "400 26px Georgia, serif";
+        g.fillText("炎とともに夜空の星屑へ。", 540, 760);
+      } else {
+        g.font = "italic 62px Georgia, serif";
+        g.fillText("Tonight, I let go of", 540, 580);
+        g.fillText("something heavy.", 540, 665);
+        g.fillStyle = "rgba(253,230,138,0.8)"; g.font = "400 30px Georgia, serif";
+        g.fillText("And watched it turn into embers.", 540, 760);
+      }
+      const stg = getSpiritStage();
+      const dtStr = new Date().toLocaleDateString(lk === "zh" ? "zh-CN" : lk === "ja" ? "ja-JP" : "en-US", { month: "long", day: "numeric", year: "numeric" });
+      g.fillStyle = "rgba(253,230,138,0.58)"; g.font = "500 22px -apple-system, sans-serif";
+      g.fillText(`${sc.label}  ·  Lv.${stg.lv} ${stg.name}`, 540, 1125);
+      g.fillStyle = "rgba(255,255,255,0.42)"; g.font = "500 22px -apple-system, sans-serif";
+      g.fillText(dtStr.toUpperCase(), 540, 1185);
+      const a = document.createElement("a"); a.download = "ashes-keepsake.png"; a.href = c.toDataURL("image/png"); a.click();
+    });
+
+    let activeMood = "Regret";
+    const MOOD_PROMPTS = {
+      Regret: "A word you wish you hadn't said, or a road you didn't take...",
+      Anxiety: "A tomorrow you are trying too hard to control right now...",
+      Heartbreak: "A name you still look for in crowds, or a goodbye never said...",
+      Exhaustion: "The weight of pretending you're fine when you're running on empty..."
+    };
+    document.getElementById("moodRow").addEventListener("click", e => {
+      const b = e.target.closest(".mood-pill"); if (!b) return;
+      document.querySelectorAll(".mood-pill").forEach(x => x.classList.remove("active"));
+      b.classList.add("active");
+      activeMood = b.dataset.mood;
+      if (MOOD_PROMPTS[activeMood]) noteInput.placeholder = MOOD_PROMPTS[activeMood];
+      playChime(432, 0.7, 0.04);
+    });
+
+    if (new URLSearchParams(location.search).get("seat") === "1") {
+      document.getElementById("seatBanner").classList.remove("hidden");
+    }
+
+    document.getElementById("seatFriendBtn").addEventListener("click", async () => {
+      const base = location.origin === "null" ? location.href.split("?")[0] : (location.origin + location.pathname);
+      const url = `${base}?seat=1`;
+      const msg = `I saved you a quiet seat by the fire tonight. Write down whatever is weighing on you and watch it burn into embers. 🕯️\n${url}`;
+      try { await navigator.clipboard.writeText(msg); } catch (e) {}
+      document.getElementById("seatFriendBtn").textContent = "✓ Invitation Copied";
+      setTimeout(() => { document.getElementById("seatFriendBtn").textContent = "🕯️ Save a Seat for a Friend"; }, 2200);
+    });
+
+    document.getElementById("shareXBtn").addEventListener("click", () => {
+      const txt = `Just let go of some ${activeMood.toLowerCase()} at a quiet bonfire on the internet and watched it turn into embers. Feeling a little lighter tonight. 🔥\n\n${location.href}`;
+      window.open("https://x.com/intent/tweet?text=" + encodeURIComponent(txt), "_blank");
+    });
+
+    // Viktor Frankl & Hartmut Rosa: 8-second Guided Breathing With the Fire
+    let breathing = false, breathPhase = 0;
+    document.getElementById("breatheBtn").addEventListener("click", () => {
+      breathing = !breathing;
+      breathPhase = 0;
+      const btn = document.getElementById("breatheBtn");
+      if (breathing) {
+        btn.textContent = "🌬️ Breathing...";
+        spiritBubble = "Inhale slowly... let the fire hold it.";
+        spiritBubbleTimer = 4.2;
+      } else {
+        btn.textContent = "🌬️ Breathe";
+      }
+    });
+
+    let fireBoost = 0;
+    document.getElementById("addLogBtn").addEventListener("click", () => {
+      fireBoost = Math.min(1.6, fireBoost + 0.85);
+      const fp = getFirePos();
+      for (let i = 0; i < 45; i++) {
+        embers.push({
+          x: fp.x + (Math.random() - 0.5) * 90,
+          y: fp.y - 8,
+          vx: (Math.random() - 0.5) * 85,
+          vy: -(70 + Math.random() * 140),
+          r: 1.8 + Math.random() * 3.2,
+          alpha: 0.95,
+          life: 1
+        });
+      }
+      const btn = document.getElementById("addLogBtn");
+      btn.textContent = "🔥 Fire Warmed";
+      setTimeout(() => { btn.textContent = "🪵 Add a Log"; }, 1400);
+    });
+
+    // Helper: Draw LIMBO / Ori style Layered Silhouette Horizon + Real Dancing Campfire
+    function drawLayeredLandscapeAndFire(t, sc) {
+      fireBoost = Math.max(0, fireBoost - 0.012);
+      const baseH = H;
+
+      // Layer 1: Alto's Odyssey / Firewatch style Multi-Layered Soft Distant Mountains (Zero ugly trees!)
+      ctx.fillStyle = sc.mountain;
+      ctx.beginPath();
+      ctx.moveTo(0, baseH);
+      for (let x = 0; x <= W; x += W / 16) {
+        const y = baseH - 125 - Math.sin(x * 0.0032 + 1.2) * 44 - Math.cos(x * 0.007) * 18;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(W, baseH);
+      ctx.closePath();
+      ctx.fill();
+
+      // Soft atmospheric mist separating far mountains from foreground
+      const mistGrad = ctx.createLinearGradient(0, baseH - 150, 0, baseH - 35);
+      if (sc.particle === "snow") {
+        mistGrad.addColorStop(0, "rgba(253, 186, 116, 0)");
+        mistGrad.addColorStop(1, "rgba(245, 158, 11, 0.14)");
+      } else if (sc.particle === "petal") {
+        mistGrad.addColorStop(0, "rgba(249, 168, 212, 0)");
+        mistGrad.addColorStop(1, "rgba(244, 114, 182, 0.14)");
+      } else if (sc.particle === "firefly") {
+        mistGrad.addColorStop(0, "rgba(56, 189, 248, 0)");
+        mistGrad.addColorStop(1, "rgba(14, 116, 144, 0.16)");
+      } else {
+        mistGrad.addColorStop(0, "rgba(251, 146, 60, 0)");
+        mistGrad.addColorStop(1, "rgba(234, 88, 12, 0.18)");
+      }
+      ctx.fillStyle = mistGrad;
+      ctx.fillRect(0, baseH - 150, W, 115);
+
+      // Layer 2: Season-Specific Ground / Lake Silhouette
+      if (sc.particle === "firefly") {
+        // SUMMER: Calm moonlit lake reflection along the horizon
+        const lakeGrad = ctx.createLinearGradient(0, baseH - 76, 0, baseH);
+        lakeGrad.addColorStop(0, "rgba(14, 58, 72, 0.82)");
+        lakeGrad.addColorStop(1, "rgba(4, 14, 22, 0.98)");
+        ctx.fillStyle = lakeGrad;
+        ctx.fillRect(0, baseH - 72, W, 72);
+        // Shimmering moon reflection ripples on the summer lake
+        for (let r = 0; r < 7; r++) {
+          const rw = 52 - r * 6 + Math.sin(t * 2.2 + r) * 8;
+          ctx.fillStyle = `rgba(254, 249, 195, ${0.24 - r * 0.025})`;
+          ctx.fillRect(W * 0.14 - rw / 2, baseH - 64 + r * 9, rw, 2);
+        }
+      } else {
+        ctx.fillStyle = sc.ground;
+        ctx.beginPath();
+        ctx.moveTo(0, baseH);
+        ctx.lineTo(0, baseH - 66);
+        ctx.quadraticCurveTo(W * 0.28, baseH - 86, W * 0.54, baseH - 46);
+        ctx.quadraticCurveTo(W * 0.80, baseH - 78, W, baseH - 62);
+        ctx.lineTo(W, baseH);
+        ctx.closePath();
+        ctx.fill();
+
+        // WINTER: Cozy warm hearth-lit snow mist along the ground
+        if (sc.particle === "snow") {
+          const snowMist = ctx.createLinearGradient(0, baseH - 95, 0, baseH);
+          snowMist.addColorStop(0, "rgba(254, 215, 170, 0)");
+          snowMist.addColorStop(0.5, "rgba(251, 146, 60, 0.08)");
+          snowMist.addColorStop(1, "rgba(254, 215, 170, 0.14)");
+          ctx.fillStyle = snowMist;
+          ctx.fillRect(0, baseH - 95, W, 95);
+        }
+      }
+
+      // Wooden Logs Silhouette at Fire Position
+      const fp = getFirePos();
+      const fx = fp.x, fy = fp.y;
+      ctx.save();
+      ctx.translate(fx, fy);
+      ctx.fillStyle = "#1c100a";
+      ctx.rotate(-0.24); ctx.fillRect(-38, -5, 76, 11);
+      ctx.rotate(0.48); ctx.fillRect(-38, -5, 76, 11);
+      ctx.restore();
+
+      // Adorable Calcifer-style Little Fire Spirit sitting on the logs!
+      let breathScale = 0;
+      if (breathing) {
+        breathPhase += 0.016;
+        const cycle = breathPhase % 8; // 4s inhale, 4s exhale
+        breathScale = cycle < 4 ? (cycle / 4) * 0.28 : ((8 - cycle) / 4) * 0.28;
+        if (Math.abs(cycle - 4) < 0.03) {
+          spiritBubble = "Exhale gently... let it drift away.";
+          spiritBubbleTimer = 3.8;
+        } else if (cycle < 0.03 && breathPhase > 1) {
+          spiritBubble = "Inhale warmth... you are safe here.";
+          spiritBubbleTimer = 3.8;
+        }
+      }
+      const fScale = 1 + fireBoost * 0.35 + breathScale;
+      const bob = Math.sin(t * 3.8) * 3;
+      const blink = (Math.sin(t * 0.9) > 0.96);
+      const happy = fireBoost > 0.15;
+
+      ctx.save();
+      ctx.translate(fx, fy - 4 + bob);
+      ctx.scale(fScale, fScale);
+
+      // Soft outer halo
+      const halo = ctx.createRadialGradient(0, -24, 6, 0, -24, 64);
+      halo.addColorStop(0, "rgba(251, 146, 60, 0.55)");
+      halo.addColorStop(1, "rgba(251, 146, 60, 0)");
+      ctx.fillStyle = halo;
+      ctx.beginPath(); ctx.arc(0, -24, 64, 0, Math.PI * 2); ctx.fill();
+
+      // Chubby outer orange body (soft teardrop with 2 cute little flame tufts)
+      const sway = Math.sin(t * 4.5) * 4;
+      ctx.fillStyle = "#f97316";
+      ctx.beginPath();
+      ctx.moveTo(0, 4);
+      ctx.bezierCurveTo(-32, 4, -36, -24, -18, -42);
+      ctx.quadraticCurveTo(-12, -52, -8 + sway * 0.5, -44);
+      ctx.quadraticCurveTo(0, -68, 6 + sway, -46);
+      ctx.quadraticCurveTo(16, -56, 20, -40);
+      ctx.bezierCurveTo(36, -24, 32, 4, 0, 4);
+      ctx.closePath();
+      ctx.fill();
+
+      // Warm golden inner belly
+      ctx.fillStyle = "#fde047";
+      ctx.beginPath();
+      ctx.moveTo(0, 1);
+      ctx.bezierCurveTo(-21, 1, -23, -18, -10, -32);
+      ctx.quadraticCurveTo(0, -46, 10 + sway * 0.5, -32);
+      ctx.bezierCurveTo(23, -18, 21, 1, 0, 1);
+      ctx.closePath();
+      ctx.fill();
+
+      // Rosy cheeks
+      ctx.fillStyle = "rgba(239, 68, 68, 0.38)";
+      ctx.beginPath(); ctx.ellipse(-12, -14, 4.5, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+      ctx.beginPath(); ctx.ellipse(12, -14, 4.5, 2.8, 0, 0, Math.PI * 2); ctx.fill();
+
+      // Cute blinking eyes
+      ctx.strokeStyle = "#2b1409";
+      ctx.fillStyle = "#2b1409";
+      ctx.lineWidth = 2.2;
+      ctx.lineCap = "round";
+      if (happy) {
+        // Happy ^ ^ eyes when fed a log!
+        ctx.beginPath(); ctx.arc(-8, -20, 4, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+        ctx.beginPath(); ctx.arc(8, -20, 4, Math.PI * 1.1, Math.PI * 1.9); ctx.stroke();
+      } else if (blink) {
+        ctx.beginPath(); ctx.moveTo(-11, -20); ctx.lineTo(-5, -20); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(5, -20); ctx.lineTo(11, -20); ctx.stroke();
+      } else {
+        ctx.beginPath(); ctx.arc(-8, -21, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(8, -21, 3.2, 0, Math.PI * 2); ctx.fill();
+        // Tiny white eye sparkle
+        ctx.fillStyle = "#fff";
+        ctx.beginPath(); ctx.arc(-9, -22.2, 1.1, 0, Math.PI * 2); ctx.fill();
+        ctx.beginPath(); ctx.arc(7, -22.2, 1.1, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Cute little waving flame arms!
+      const armWave = happy ? -0.65 + Math.sin(t * 14) * 0.25 : Math.sin(t * 3.2) * 0.18;
+      ctx.strokeStyle = "#f97316";
+      ctx.lineWidth = 6;
+      ctx.lineCap = "round";
+      ctx.beginPath();
+      ctx.moveTo(-24, -14);
+      ctx.lineTo(-34, -18 + armWave * 16);
+      ctx.moveTo(24, -14);
+      ctx.lineTo(34, -18 - armWave * 16);
+      ctx.stroke();
+
+      // Tiny gentle smile
+      ctx.beginPath();
+      if (happy) ctx.arc(0, -14, 4.5, 0.1 * Math.PI, 0.9 * Math.PI);
+      else ctx.arc(0, -15, 3, 0.15 * Math.PI, 0.85 * Math.PI);
+      ctx.stroke();
+
+      ctx.restore();
+
+      // Subtle Lv. badge beneath the little fire spirit (Gameplay Atlas: Relationships)
+      const stg = getSpiritStage();
+      ctx.save();
+      ctx.font = "500 11px Inter, sans-serif";
+      ctx.fillStyle = "rgba(253, 230, 138, 0.55)";
+      ctx.textAlign = "center";
+      ctx.fillText(`Lv.${stg.lv} · ${stg.name}`, fx, fy + 26);
+      ctx.restore();
+
+      // Cute speech bubble when user pokes the little fire spirit
+      if (spiritBubbleTimer > 0 && spiritBubble) {
+        spiritBubbleTimer -= 0.016;
+        const alpha = Math.min(1, spiritBubbleTimer * 1.5);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = "italic 16px 'Cormorant Garamond', Georgia, serif";
+        const tw = ctx.measureText(spiritBubble).width + 28;
+        const bx = fx - tw / 2, by = fy - 108;
+        ctx.fillStyle = "rgba(16, 13, 22, 0.85)";
+        ctx.strokeStyle = "rgba(253, 230, 138, 0.45)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, tw, 34, 17);
+        ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#fde68a";
+        ctx.textAlign = "center";
+        ctx.fillText(spiritBubble, fx, by + 22);
+        ctx.restore();
+      }
+    }
+
+    // Render Loop
+    let lastTs = 0;
+    function draw(ts) {
+      const dt = Math.min(0.05, (ts - lastTs) / 1000 || 0.016);
+      lastTs = ts;
+      const t = ts / 1000;
+      const sc = SCENES[sceneIdx];
+
+      // Deep midnight sky + warm horizon glow
+      const skyGrad = ctx.createLinearGradient(0, 0, 0, H);
+      skyGrad.addColorStop(0, sc.top);
+      skyGrad.addColorStop(0.65, sc.mid);
+      skyGrad.addColorStop(1, sc.bot);
+      ctx.fillStyle = skyGrad;
+      ctx.fillRect(0, 0, W, H);
+
+      // Warm volumetric glow at bottom center
+      const pulse = 1 + Math.sin(t * 2.6) * 0.05;
+      const glow = ctx.createRadialGradient(W / 2, H * 1.05, 10, W / 2, H * 1.02, Math.max(W, H) * 0.52 * pulse);
+      glow.addColorStop(0, sc.glow1);
+      glow.addColorStop(0.4, sc.glow2);
+      glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+      ctx.fillStyle = glow;
+      ctx.fillRect(0, 0, W, H);
+
+      // Pure Luminous Moon (Zero ugly black-circle cutout!)
+      const moonX = W * 0.14, moonY = H * 0.18;
+      if (sc.particle === "leaf") {
+        // AUTUMN: Giant glowing amber Harvest Full Moon
+        const mGlow = ctx.createRadialGradient(moonX, moonY, 10, moonX, moonY, 150);
+        mGlow.addColorStop(0, "rgba(251, 146, 60, 0.42)");
+        mGlow.addColorStop(0.45, "rgba(234, 88, 12, 0.14)");
+        mGlow.addColorStop(1, "rgba(234, 88, 12, 0)");
+        ctx.fillStyle = mGlow;
+        ctx.beginPath(); ctx.arc(moonX, moonY, 150, 0, Math.PI * 2); ctx.fill();
+        const mBody = ctx.createRadialGradient(moonX - 6, moonY - 6, 4, moonX, moonY, 30);
+        mBody.addColorStop(0, "#fef3c7");
+        mBody.addColorStop(0.65, "#fdba74");
+        mBody.addColorStop(1, "#ea580c");
+        ctx.fillStyle = mBody;
+        ctx.beginPath(); ctx.arc(moonX, moonY, 30, 0, Math.PI * 2); ctx.fill();
+      } else {
+        // Pure soft crescent drawn with clean bezier geometry (no black circle!)
+        const glowCol = sc.particle === "petal" ? "rgba(249, 168, 212, 0.32)" : "rgba(254, 249, 195, 0.28)";
+        const mGlow = ctx.createRadialGradient(moonX, moonY, 4, moonX, moonY, 96);
+        mGlow.addColorStop(0, glowCol);
+        mGlow.addColorStop(1, "rgba(254, 249, 195, 0)");
+        ctx.fillStyle = mGlow;
+        ctx.beginPath(); ctx.arc(moonX, moonY, 96, 0, Math.PI * 2); ctx.fill();
+
+        ctx.save();
+        ctx.translate(moonX, moonY);
+        ctx.rotate(-0.35);
+        ctx.fillStyle = sc.particle === "petal" ? "#fce7f3" : "#fef9c3";
+        ctx.shadowColor = sc.particle === "petal" ? "rgba(249,168,212,0.7)" : "rgba(254,249,195,0.7)";
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(0, 0, 20, 0.32 * Math.PI, 1.68 * Math.PI, false);
+        ctx.quadraticCurveTo(-5, 0, Math.cos(0.32 * Math.PI) * 20, Math.sin(0.32 * Math.PI) * 20);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Signature Seasonal Sky Spectacles (Soft feathered screen-blended light — ZERO hard edges!)
+      if (sc.particle === "snow") {
+        // WINTER: Warm cozy hearth-amber & rose-gold winter night glow
+        ctx.save();
+        ctx.globalCompositeOperation = "screen";
+        const auroraSpots = [
+          { x: 0.24, y: 0.24, r: 0.34, c: "rgba(251, 146, 60, 0.12)", spd: 0.35 },
+          { x: 0.52, y: 0.18, r: 0.38, c: "rgba(253, 224, 71, 0.09)", spd: 0.28 },
+          { x: 0.78, y: 0.26, r: 0.34, c: "rgba(244, 114, 182, 0.10)", spd: 0.32 }
+        ];
+        auroraSpots.forEach((a, i) => {
+          const ax = W * a.x + Math.sin(t * a.spd + i * 2) * 55;
+          const ay = H * a.y + Math.cos(t * a.spd * 0.8 + i) * 22;
+          const rad = Math.max(W, H) * a.r;
+          const ag = ctx.createRadialGradient(ax, ay, 0, ax, ay, rad);
+          ag.addColorStop(0, a.c);
+          ag.addColorStop(0.55, a.c.replace(/0\.\d+\)/, "0.04)"));
+          ag.addColorStop(1, "rgba(0, 0, 0, 0)");
+          ctx.fillStyle = ag;
+          ctx.fillRect(0, 0, W, H);
+        });
+        ctx.restore();
+      } else if (sc.particle === "petal") {
+        // SPRING: Soft dreamy rose-lavender nebula glow in the spring night sky
+        const sg = ctx.createRadialGradient(W * 0.78, H * 0.22, 10, W * 0.78, H * 0.22, Math.max(W, H) * 0.42);
+        sg.addColorStop(0, "rgba(244, 114, 182, 0.14)");
+        sg.addColorStop(0.6, "rgba(192, 132, 252, 0.07)");
+        sg.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = sg;
+        ctx.fillRect(0, 0, W, H);
+      } else if (sc.particle === "firefly") {
+        // SUMMER: Distant warm festival fireworks blooming softly in the summer night sky!
+        if (!window._fwList) window._fwList = [];
+        if (!window._fwNext || t > window._fwNext) {
+          window._fwNext = t + 2.4 + Math.random() * 1.8;
+          const fx = W * (0.22 + Math.random() * 0.56);
+          const fy = H * (0.14 + Math.random() * 0.24);
+          const palette = ["#fde047", "#fb7185", "#38bdf8", "#fb923c", "#f472b6"];
+          const col = palette[Math.floor(Math.random() * palette.length)];
+          const pts = Array.from({ length: 28 }, (_, i) => {
+            const ang = (i / 28) * Math.PI * 2 + (Math.random() - 0.5) * 0.15;
+            const spd = 38 + Math.random() * 52;
+            return { x: fx, y: fy, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd };
+          });
+          window._fwList.push({ col, life: 1.0, pts });
+        }
+        for (let i = window._fwList.length - 1; i >= 0; i--) {
+          const fw = window._fwList[i];
+          fw.life -= dt * 0.52;
+          if (fw.life <= 0) { window._fwList.splice(i, 1); continue; }
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, fw.life);
+          ctx.fillStyle = fw.col;
+          fw.pts.forEach(p => {
+            p.x += p.vx * dt;
+            p.y += p.vy * dt;
+            p.vy += 28 * dt;
+            p.vx *= 0.985;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, 1.8 * fw.life + 0.6, 0, Math.PI * 2);
+            ctx.fill();
+          });
+          ctx.restore();
+        }
+      }
+
+      // Twinkling stars
+      stars.forEach(s => {
+        const a = 0.25 + 0.55 * (0.5 + 0.5 * Math.sin(t * 1.4 + s.phase));
+        ctx.fillStyle = `rgba(255, 250, 240, ${a})`;
+        ctx.beginPath();
+        ctx.arc(s.x * W, s.y * H, s.r, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Interactive Stranger Amber Sparks in the sky
+      skySparks.forEach(sp => {
+        const sx = sp.x * W, sy = sp.y * H + Math.sin(t * 0.9 + sp.phase) * 4;
+        const r = 12 + Math.sin(t * 2 + sp.phase) * 3;
+        const g = ctx.createRadialGradient(sx, sy, 1, sx, sy, r);
+        g.addColorStop(0, "rgba(254, 243, 199, 0.95)");
+        g.addColorStop(0.35, "rgba(245, 158, 11, 0.55)");
+        g.addColorStop(1, "rgba(245, 158, 11, 0)");
+        ctx.fillStyle = g;
+        ctx.beginPath(); ctx.arc(sx, sy, r, 0, Math.PI * 2); ctx.fill();
+      });
+
+      // Floating rising bonfire embers
+      for (let i = embers.length - 1; i >= 0; i--) {
+        const e = embers[i];
+        e.x += (e.vx + Math.sin(t * 2 + i) * 14) * dt;
+        e.y += e.vy * dt;
+        e.alpha -= dt * 0.16;
+        if (e.y < -20 || e.alpha <= 0) {
+          if (embers.length > 48) embers.splice(i, 1);
+          else embers[i] = spawnEmber(false);
+          continue;
+        }
+        const eg = ctx.createRadialGradient(e.x, e.y, 0.5, e.x, e.y, e.r * 3);
+        eg.addColorStop(0, `rgba(254, 243, 199, ${e.alpha})`);
+        eg.addColorStop(0.4, `rgba(245, 158, 11, ${e.alpha * 0.7})`);
+        eg.addColorStop(1, "rgba(234, 88, 12, 0)");
+        ctx.fillStyle = eg;
+        ctx.beginPath(); ctx.arc(e.x, e.y, e.r * 3, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Mono no aware: Render rising burned words softly dissolving into the night sky
+      for (let i = floatingAshes.length - 1; i >= 0; i--) {
+        const fa = floatingAshes[i];
+        fa.y -= 26 * dt;
+        fa.alpha -= 0.18 * dt;
+        if (fa.alpha <= 0) { floatingAshes.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, fa.alpha);
+        ctx.font = "italic 22px 'Cormorant Garamond', Georgia, serif";
+        ctx.fillStyle = "#fde68a";
+        ctx.shadowColor = "rgba(245, 158, 11, 0.8)";
+        ctx.shadowBlur = 14;
+        ctx.textAlign = "center";
+        ctx.fillText(`“${fa.text}”`, fa.x + Math.sin(t * 1.5 + i) * 10, fa.y);
+        ctx.restore();
+      }
+
+      // Seasonal Ambient Particles (Snow / Sakura Petals / Fireflies / Autumn Leaves)
+      seasonParticles.forEach(p => {
+        if (sc.particle === "firefly") {
+          p.x += Math.sin(t * 0.8 + p.phase) * 18 * dt;
+          p.y += Math.cos(t * 0.7 + p.phase) * 14 * dt;
+          const a = 0.25 + 0.7 * (0.5 + 0.5 * Math.sin(t * 2.5 + p.phase));
+          const fg = ctx.createRadialGradient(p.x, p.y, 0.5, p.x, p.y, p.r * 3.5);
+          fg.addColorStop(0, `rgba(254, 240, 138, ${a})`);
+          fg.addColorStop(1, "rgba(250, 204, 21, 0)");
+          ctx.fillStyle = fg;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r * 3.5, 0, Math.PI * 2); ctx.fill();
+        } else {
+          p.x += (p.vx + Math.sin(t + p.phase) * 16) * dt;
+          p.y += p.vy * dt;
+          p.rot += dt * 0.9;
+          if (p.y > H + 15) { p.y = -15; p.x = Math.random() * W; }
+          if (p.x < -15) p.x = W + 15;
+          if (p.x > W + 15) p.x = -15;
+          ctx.save();
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          if (sc.particle === "snow") {
+            ctx.fillStyle = "rgba(248, 250, 252, 0.65)";
+            ctx.beginPath(); ctx.arc(0, 0, p.r * 0.85, 0, Math.PI * 2); ctx.fill();
+          } else if (sc.particle === "petal") {
+            ctx.fillStyle = "rgba(251, 207, 232, 0.72)";
+            ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.6, p.r * 0.9, 0, 0, Math.PI * 2); ctx.fill();
+          } else if (sc.particle === "leaf") {
+            ctx.fillStyle = "rgba(234, 88, 12, 0.75)";
+            ctx.beginPath(); ctx.ellipse(0, 0, p.r * 1.9, p.r * 1.0, 0, 0, Math.PI * 2); ctx.fill();
+          }
+          ctx.restore();
+        }
+      });
+
+      // Occasional Shooting Star
+      maybeSpawnShootingStar();
+      if (shootingStar) {
+        shootingStar.x += shootingStar.vx * dt;
+        shootingStar.y += shootingStar.vy * dt;
+        shootingStar.life -= dt * 1.4;
+        if (shootingStar.life <= 0) {
+          shootingStar = null;
+        } else {
+          const grad = ctx.createLinearGradient(
+            shootingStar.x, shootingStar.y,
+            shootingStar.x - shootingStar.vx * 0.16, shootingStar.y - shootingStar.vy * 0.16
+          );
+          grad.addColorStop(0, `rgba(255, 250, 235, ${shootingStar.life})`);
+          grad.addColorStop(1, "rgba(255, 250, 235, 0)");
+          ctx.strokeStyle = grad;
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(shootingStar.x, shootingStar.y);
+          ctx.lineTo(shootingStar.x - shootingStar.vx * 0.16, shootingStar.y - shootingStar.vy * 0.16);
+          ctx.stroke();
+        }
+      }
+
+      // Subtle golden stardust cursor trail
+      for (let i = trail.length - 1; i >= 0; i--) {
+        const pt = trail[i];
+        pt.alpha -= dt * 1.4;
+        pt.y -= dt * 12;
+        if (pt.alpha <= 0) { trail.splice(i, 1); continue; }
+        ctx.fillStyle = `rgba(253, 230, 138, ${pt.alpha})`;
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2); ctx.fill();
+      }
+
+      // Draw LIMBO / Ori Layered Silhouette Horizon + Dancing Campfire
+      drawLayeredLandscapeAndFire(t, sc);
+
+      requestAnimationFrame(draw);
+    }
+    requestAnimationFrame(draw);
+  </script>
+</body>
+</html>
